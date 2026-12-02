@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>研討會議與書籍簡報知識庫｜進金生能源・麥肯錫決策智庫</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mckNavy: '#0B1F3A',
+            mckBlue: '#1D4ED8',
+            mckSlate: '#475569',
+            mckGold: '#D97706',
+            mckBg: '#F8FAFC'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Noto Sans TC', 'Inter', sans-serif; background-color: #F1F5F9; color: #0F172A; }
+    .hub-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .hub-card:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px rgba(11, 31, 58, 0.15); border-color: #93C5FD; }
+    mark { background-color: #FEF08A; color: #0B1F3A; padding: 0 2px; border-radius: 3px; font-weight: 700; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Executive Header -->
+  <header class="sticky top-0 z-40 bg-mckNavy text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-black text-mckNavy text-sm shadow">
+          6692
+        </div>
+        <div>
+          <div class="text-[11px] text-amber-300 font-bold tracking-wider uppercase">DAVID & TEAM｜1.4 研討展覽與書籍智庫</div>
+          <h1 class="text-base md:text-lg font-extrabold tracking-tight leading-tight">研討會議知識庫｜麥肯錫 10 分鐘決策簡報平台</h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openAddDeckModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 transition">
+          + 擴充登記簡報 / 書籍
+        </button>
+        <button id="btnAuth" onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition">
+          <span id="sbDot" class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span>
+          <span id="authBtnLabel">Supabase 團隊登入</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Global Search Stage -->
+  <section class="bg-gradient-to-br from-[#0B1F3A] via-[#132E57] to-[#1E3A8A] text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-8 md:py-10">
+      <div class="grid lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+            <span>MECE 金字塔架構</span>
+            <span>•</span>
+            <span>10 分鐘完整簡報＋SVG 重繪</span>
+            <span>•</span>
+            <span>上網事實查核驗證</span>
+          </div>
+          <h2 class="text-2xl md:text-4xl font-black tracking-tight leading-snug">
+            將每場高密度研討會與書籍，<br/>
+            轉化為<span class="text-amber-400">團隊可檢索、可執行的決策資產</span>
+          </h2>
+          <p class="text-sm md:text-base text-slate-200 leading-relaxed max-w-2xl">
+            本平台整合「台灣研討會（1.4.1）」、「台電研討會（1.4.2）」、「國際論壇（1.4.3/1.4.4）」、「SNEC（1.4.5）」、「RE+（1.4.6）」與未來「書籍簡報」，支援跨場次關鍵字直達投影片與 Supabase 團隊協作。
+          </p>
+
+          <!-- Global Search Input -->
+          <div class="pt-1">
+            <div class="relative max-w-2xl">
+              <input id="portalSearchInput" type="text"
+                placeholder="輸入關鍵字跨場次搜尋：例如 AIDC、26GW、50億補助、變壓器 132週、SOFC、台達、永豐餘、事實查核..."
+                class="w-full pl-11 pr-24 py-3.5 rounded-xl bg-white text-slate-900 text-sm font-medium shadow-xl border-2 border-transparent focus:border-amber-400 focus:outline-none placeholder-slate-400" />
+              <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z"/>
+              </svg>
+              <button id="clearSearchBtn" onclick="clearPortalSearch()" class="hidden absolute right-3 top-2.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">清除</button>
+            </div>
+            <!-- Hot Keywords -->
+            <div class="flex flex-wrap items-center gap-1.5 mt-3 text-xs">
+              <span class="text-slate-300 font-semibold mr-1">熱門快搜：</span>
+              <button onclick="quickSearch('AIDC')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/30 border border-white/15 text-amber-200 transition">AIDC PUE 1.3</button>
+              <button onclick="quickSearch('26GW')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/30 border border-white/15 text-blue-200 transition">26GW 燃氣</button>
+              <button onclick="quickSearch('50億')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/30 border border-white/15 text-emerald-200 transition">表後儲能 50億</button>
+              <button onclick="quickSearch('132週')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/30 border border-white/15 text-slate-200 transition">變壓器 132週</button>
+              <button onclick="quickSearch('SOFC')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/30 border border-white/15 text-slate-200 transition">工研院 SOFC</button>
+              <button onclick="quickSearch('Energy-Q')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/30 border border-white/15 text-slate-200 transition">台達 Energy-Q</button>
+              <button onclick="quickSearch('177MW')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/30 border border-white/15 text-slate-200 transition">永豐餘 177MW</button>
+              <button onclick="quickSearch('事實查核')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/30 border border-white/15 text-rose-200 transition">事實查核校正</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Summary Panel -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl p-4">
+            <div class="text-xs text-blue-200 font-semibold">已發布簡報</div>
+            <div id="kpiPublished" class="text-3xl font-black text-amber-300 mt-1">2</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">含站內 14 頁＋RE+ 26 外部連結</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl p-4">
+            <div class="text-xs text-blue-200 font-semibold">預留擴充槽位</div>
+            <div id="kpiPlanned" class="text-3xl font-black text-white mt-1">4+</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">汽電共生 / SMR / DNV / SNEC / 書籍</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl p-4">
+            <div class="text-xs text-blue-200 font-semibold">檢索知識節點</div>
+            <div id="kpiNodes" class="text-3xl font-black text-emerald-300 mt-1">14</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">涵蓋 6 位領袖演講與 12 項事實查核</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl p-4">
+            <div class="text-xs text-blue-200 font-semibold">Supabase 團隊行動</div>
+            <div id="kpiActions" class="text-3xl font-black text-amber-300 mt-1">4</div>
+            <div id="sbStatusText" class="text-[11px] text-emerald-300 mt-0.5">連線檢查中...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Search Results Drawer (Hidden until search query exists) -->
+  <section id="searchResultsSection" class="hidden max-w-7xl w-full mx-auto px-4 pt-6">
+    <div class="bg-white rounded-2xl border-2 border-amber-400 shadow-lg p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+        <div class="text-sm font-extrabold text-mckNavy">
+          🔍 關鍵字搜尋結果：<span id="searchCountBadge" class="text-blue-700">0</span> 筆相符內容
+        </div>
+        <button onclick="clearPortalSearch()" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">關閉搜尋結果 ✕</button>
+      </div>
+      <div id="searchResultsList" class="grid md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1"></div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-10">
+
+    <!-- Filter Controls + Catalog -->
+    <section>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <div class="text-xs font-extrabold tracking-widest uppercase text-mckBlue">KNOWLEDGE CATALOG｜可擴充簡報總覽</div>
+          <h2 class="text-xl md:text-2xl font-black text-mckNavy mt-0.5">研討會、展覽與書籍簡報連結目錄</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="statusFilter" onchange="renderCatalog()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500">
+            <option value="all">顯示全部狀態</option>
+            <option value="published">僅顯示已上線簡報</option>
+            <option value="planned">僅顯示預留擴充槽位</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div id="categoryTabs" class="flex flex-wrap gap-2 mb-6"></div>
+
+      <!-- Deck Cards Grid -->
+      <div id="catalogGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Extensible Framework Architecture Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <div class="text-xs font-extrabold tracking-widest uppercase text-mckGold">EXTENSIBLE ARCHITECTURE｜首頁預留擴充架構</div>
+          <h3 class="text-xl font-black text-mckNavy mt-0.5">三步掛載新研討會逐字稿或書籍簡報至本知識庫</h3>
+        </div>
+        <button onclick="openAddDeckModal()" class="px-4 py-2 rounded-lg bg-mckNavy hover:bg-slate-800 text-white text-xs font-bold shadow">
+          + 立即登記新資料槽位
+        </button>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4 text-xs leading-relaxed">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-black text-mckNavy text-sm mb-1.5">Step 1｜資料萃取與上網查核</div>
+          <p class="text-slate-600">將逐字稿或 PDF 書籍依麥肯錫 SCQA 與 8 種無雜訊版型重構為 10 分鐘（12–16 頁）簡報，同步執行 AI 轉錄錯字校正與事實查核，並重繪關鍵圖表為高解析 SVG。</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-black text-mckNavy text-sm mb-1.5">Step 2｜掛載獨立簡報與檢索索引</div>
+          <p class="text-slate-600">將簡報置於 <code class="bg-slate-200 px-1 rounded">decks/&lt;slug&gt;.html</code>，並於 <code class="bg-slate-200 px-1 rounded">data/library.js</code> 或 Supabase <code class="bg-slate-200 px-1 rounded">seminar_decks</code> 註冊目錄與關鍵字節點，首頁卡片與全文搜尋即自動連動。</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-black text-mckNavy text-sm mb-1.5">Step 3｜Supabase 團隊共筆與追蹤</div>
+          <p class="text-slate-600">所有簡報共用同一組 Supabase PostgreSQL（RLS 行級安全保護），團隊成員登入後可跨場次紀錄會議洞察、追蹤部門 SOP 進度與收藏關鍵頁。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supabase Team Workspace Preview -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <div class="text-xs font-extrabold tracking-widest uppercase text-emerald-700">SUPABASE LIVE WORKSPACE｜團隊跨場次戰情摘要</div>
+          <h3 class="text-xl font-black text-mckNavy mt-0.5">最新團隊行動方案與會議共筆筆記</h3>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <button onclick="openSqlModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">檢視 RLS SQL</button>
+          <a href="./decks/2026-ai-smart-energy-strategy.html#slide-14" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold">進入完整戰情室 →</a>
+        </div>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div>
+          <h4 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>重點落地行動（seminar_actions）
+          </h4>
+          <div id="portalActionsList" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div>
+          <h4 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>團隊共筆與洞見（seminar_notes）
+          </h4>
+          <div id="portalNotesList" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-mckNavy text-slate-400 text-xs py-5 border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
+      <div>進金生能源｜大衛與團隊研討會議與書籍知識庫（GitHub Pages + Supabase RLS 零私鑰安全架構）</div>
+      <div class="flex items-center gap-4">
+        <button onclick="openSqlModal()" class="text-amber-300 hover:underline">Supabase RLS SQL</button>
+        <a href="https://davidyeh51.github.io/replus26-executive-hub/" target="_blank" rel="noopener" class="text-blue-300 hover:underline">RE+ 26 簡報 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-mckNavy">Supabase 團隊身分驗證</h3>
+        <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+        本知識庫僅使用公開 Client Key（Publishable Key），並透過 PostgreSQL RLS 保護寫入權限。登入後可新增簡報槽位、更新行動進度與張貼團隊共筆。
+      </p>
+      <div id="authSignedInBox" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+          目前已登入：<span id="authUserEmail" class="font-bold"></span>
+        </div>
+        <button onclick="handleSignOut()" class="w-full py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">登出帳號</button>
+      </div>
+      <form id="authForm" onsubmit="handleSignIn(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">團隊 Email</label>
+          <input id="authEmail" type="email" required placeholder="name@acmepoint.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">密碼</label>
+          <input id="authPassword" type="password" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div id="authErrorMsg" class="hidden text-xs text-rose-600 font-semibold"></div>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 rounded-lg bg-mckNavy hover:bg-slate-800 text-white text-xs font-bold">登入</button>
+          <button type="button" onclick="handleSignUp()" class="px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">註冊</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Deck Modal -->
+  <div id="addDeckModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-mckNavy">+ 新增研討會／書籍簡報槽位</h3>
+        <button onclick="closeModal('addDeckModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="handleAddDeck(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">分類</label>
+            <select id="newDeckCategory" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+              <option value="台灣研討會">1.4.1 台灣研討會</option>
+              <option value="台電研討會">1.4.2 台電研討會</option>
+              <option value="國際論壇">1.4.3/1.4.4 國際論壇</option>
+              <option value="SNEC 光儲展">1.4.5 SNEC 光儲展</option>
+              <option value="RE+ 國際展會">1.4.6 RE+ 國際展會</option>
+              <option value="書籍／專題研究">書籍／專題研究</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">資料夾編號 / 日期</label>
+            <input id="newDeckDate" type="date" value="2026-12-02" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">簡報／書籍標題 *</label>
+          <input id="newDeckTitle" type="text" required placeholder="例如：《能源轉型》十講麥肯錫導讀" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">副標題 / 講者或作者</label>
+          <input id="newDeckSubtitle" type="text" placeholder="講者、主辦單位或書籍作者" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Slug（英數連結代碼）*</label>
+            <input id="newDeckSlug" type="text" required placeholder="my-new-seminar" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">連結網址（預設 ./decks/&lt;slug&gt;.html）</label>
+            <input id="newDeckUrl" type="text" placeholder="./decks/my-new-seminar.html" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">摘要與關鍵字（逗號分隔標籤）</label>
+          <textarea id="newDeckSummary" rows="2" placeholder="簡述核心議題與商業應用..." class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">關鍵字標籤（逗號分隔）</label>
+          <input id="newDeckTags" type="text" placeholder="SMR, AIDC, 儲能" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div id="addDeckMsg" class="hidden text-xs font-bold"></div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-mckNavy hover:bg-slate-800 text-white font-bold">儲存至 Supabase（需先登入）</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RLS SQL Modal -->
+  <div id="sqlModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-black text-mckNavy">Supabase PostgreSQL & RLS 安全規則（已部署於雲端）</h3>
+        <button onclick="closeModal('sqlModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <pre class="bg-slate-900 text-emerald-300 text-[11px] p-4 rounded-xl overflow-auto flex-1 leading-relaxed">-- 4 張核心資料表皆已啟用 RLS（Row Level Security）
+-- 1. public.seminar_decks      (研討會/書籍目錄註冊)
+-- 2. public.seminar_actions    (團隊行動方案與進度追蹤)
+-- 3. public.seminar_notes      (團隊共筆洞見與事實查核筆記)
+-- 4. public.seminar_bookmarks  (個人/團隊重點頁收藏)
+
+ALTER TABLE public.seminar_decks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.seminar_actions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.seminar_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.seminar_bookmarks ENABLE ROW LEVEL SECURITY;
+
+-- 公開唯讀，寫入/更新/刪除僅限 authenticated 團隊成員
+-- 完整建表腳本詳見專案內 supabase/schema.sql</pre>
+    </div>
+  </div>
+
+  <script src="./data/library.js"></script>
+  <script src="./assets/portal.js"></script>
+</body>
+</html>

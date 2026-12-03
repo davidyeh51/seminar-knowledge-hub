@@ -79,14 +79,15 @@
       const isPublished = d.status === 'published';
       const isExternal = d.status === 'external';
       const isPlanned = d.status === 'planned';
+      const is15Min = d.slug.startsWith('20261202-s');
       const badgeHtml = isPublished
-        ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">● 已上線 10 分鐘簡報</span>`
+        ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">● ${is15Min ? '已上線 15 分鐘深度簡報' : '已上線 10 分鐘總覽'}</span>`
         : isExternal
         ? `<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">↗ 已發布外部平台</span>`
         : `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">⏳ 預留擴充槽位</span>`;
 
       const actionHtml = isPublished
-        ? `<a href="${escapeHtml(d.deck_url)}" class="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl bg-mckNavy hover:bg-blue-700 text-white text-xs font-extrabold transition shadow-sm">開啟麥肯錫 10 分鐘簡報（${d.slide_count} 頁／${d.svg_count} SVG）→</a>`
+        ? `<a href="${escapeHtml(d.deck_url)}" class="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl bg-mckNavy hover:bg-blue-700 text-white text-xs font-extrabold transition shadow-sm">開啟麥肯錫 ${is15Min ? '15 分鐘簡報' : '10 分鐘總覽'}（${d.slide_count} 頁／${d.svg_count} SVG）→</a>`
         : isExternal
         ? `<a href="${escapeHtml(d.deck_url)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-extrabold transition shadow-sm">前往 RE+ 26 簡報平台（${d.slide_count} 頁）↗</a>`
         : `<button onclick="alert('此槽位對應本地資料夾 ${escapeHtml(d.folder_code)}，已預留擴充框架。準備好逐字稿或 PDF 後，可依 Step 1-3 產出簡報並更新連結！')" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">預留槽位（待匯入簡報）</button>`;

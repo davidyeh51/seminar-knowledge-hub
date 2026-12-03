@@ -74,6 +74,18 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Session Switcher -->
+        <select onchange="if(this.value) window.location.href=this.value"
+          class="bg-slate-900 border border-amber-400/50 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-200 focus:outline-none max-w-[180px]">
+          <option value="./2026-ai-smart-energy-strategy.html" selected>論壇總覽 (10m)</option>
+          <option value="./20261202-s0-gong.html">貴賓致詞：龔明鑫 (15m)</option>
+          <option value="./20261202-s1-wu.html">專題一：吳志偉 (15m)</option>
+          <option value="./20261202-s2-li.html">專題二：李立仁 (15m)</option>
+          <option value="./20261202-s3-guo.html">專題三：郭天合 (15m)</option>
+          <option value="./20261202-s4-liu.html">專題四：劉志文 (15m)</option>
+          <option value="./20261202-s5-ye.html">專題五：葉惠青 (15m)</option>
+        </select>
+
         <!-- In-Deck Keyword Search -->
         <div class="relative">
           <input id="deckSearchInput" type="text" placeholder="簡報內關鍵字搜尋..."
